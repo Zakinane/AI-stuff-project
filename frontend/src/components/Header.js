@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import {
-  Search,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -42,11 +41,6 @@ function Header({ activePage }) {
               ? "Backend Connected"
               : "Backend Offline"}
           </span>
-        </div>
-
-        <div className="search-box">
-          <Search size={17} />
-          <input placeholder="Search..." />
         </div>
 
 
