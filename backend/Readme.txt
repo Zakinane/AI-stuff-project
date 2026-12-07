@@ -1,0 +1,1 @@
+I developed the backend using Python and Flask and integrated the trained Random Forest model through a REST API. I implemented four API endpoints for server health checks, student performance prediction, personalized recommendations, and model evaluation. I tested all four endpoints and verified that the frontend successfully displays the model evaluation results.
