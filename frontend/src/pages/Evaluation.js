@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   ChartNoAxesCombined,
   BrainCircuit,
+  RefreshCw,
 } from "lucide-react";
 
 import { getModelEvaluation } from "../services/api";
@@ -56,10 +57,7 @@ function Evaluation() {
           <strong>Unable to load model evaluation</strong>
           <p>{error}</p>
 
-          <button
-            className="primary-button"
-            onClick={loadEvaluation}
-          >
+          <button className="primary-button" onClick={loadEvaluation}>
             Retry
           </button>
         </div>
@@ -68,23 +66,16 @@ function Evaluation() {
   }
 
   const metrics = [
-    {
-      name: "Accuracy",
-      value: evaluation.metrics.accuracy,
-    },
-    {
-      name: "Precision",
-      value: evaluation.metrics.precision,
-    },
-    {
-      name: "Recall",
-      value: evaluation.metrics.recall,
-    },
-    {
-      name: "F1-Score",
-      value: evaluation.metrics.f1_score,
-    },
+    { name: "Accuracy", value: evaluation.metrics.accuracy },
+    { name: "Precision", value: evaluation.metrics.precision },
+    { name: "Recall", value: evaluation.metrics.recall },
+    { name: "F1-Score", value: evaluation.metrics.f1_score },
   ];
+
+  const matrixValues = evaluation.confusion_matrix
+    ? evaluation.confusion_matrix.matrix.flat()
+    : [];
+  const maxMatrixValue = Math.max(1, ...matrixValues);
 
   return (
     <div className="page-content">
@@ -92,14 +83,12 @@ function Evaluation() {
         <div>
           <h1>Model Evaluation</h1>
           <p>
-            Actual machine learning model performance.
+            Live evaluation metrics on {evaluation.test_samples || "test"} held-out samples.
           </p>
         </div>
 
-        <button
-          className="primary-button"
-          onClick={loadEvaluation}
-        >
+        <button className="primary-button" onClick={loadEvaluation}>
+          <RefreshCw size={15} />
           Refresh Metrics
         </button>
       </div>
@@ -111,10 +100,10 @@ function Evaluation() {
           </div>
 
           <div>
-            <h3>{evaluation.model || "Decision Tree"}</h3>
+            <h3>{evaluation.model || "Random Forest"}</h3>
 
             <p className="panel-description">
-              Model evaluation metrics
+              Weighted classification metrics from backend test dataset
             </p>
           </div>
         </div>
@@ -147,7 +136,7 @@ function Evaluation() {
             <h3>Algorithm Comparison</h3>
 
             <p className="panel-description">
-              Compare the evaluated algorithms.
+              Evaluated models registered in the backend pipeline.
             </p>
           </div>
         </div>
@@ -167,16 +156,12 @@ function Evaluation() {
                 <tr key={model.algorithm}>
                   <td>{model.algorithm}</td>
 
-                  <td>
-                    {formatPercentage(model.accuracy)}
-                  </td>
+                  <td>{formatPercentage(model.accuracy)}</td>
 
                   <td>
                     <span
                       className={`status ${
-                        model.status === "available"
-                          ? "high"
-                          : "moderate"
+                        model.status === "available" ? "high" : "moderate"
                       }`}
                     >
                       {model.status}
@@ -194,37 +179,56 @@ function Evaluation() {
           <h3>Confusion Matrix</h3>
 
           <p className="panel-description">
-            Actual versus predicted student performance.
+            Actual (rows) versus predicted (columns) student performance.
           </p>
 
           <div className="table-container">
-            <table>
+            <table className="confusion-table">
               <thead>
                 <tr>
                   <th>Actual / Predicted</th>
 
-                  {evaluation.confusion_matrix.labels.map(
-                    (label) => (
-                      <th key={label}>{label}</th>
-                    )
-                  )}
+                  {evaluation.confusion_matrix.labels.map((label) => (
+                    <th key={label}>{label}</th>
+                  ))}
                 </tr>
               </thead>
 
               <tbody>
-                {evaluation.confusion_matrix.matrix.map(
-                  (row, index) => (
-                    <tr key={index}>
-                      <td>
-                        {evaluation.confusion_matrix.labels[index]}
-                      </td>
+                {evaluation.confusion_matrix.matrix.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    <td>
+                      <strong>
+                        {evaluation.confusion_matrix.labels[rowIndex]}
+                      </strong>
+                    </td>
 
-                      {row.map((value, columnIndex) => (
-                        <td key={columnIndex}>{value}</td>
-                      ))}
-                    </tr>
-                  )
-                )}
+                    {row.map((value, columnIndex) => {
+                      const isDiagonal = rowIndex === columnIndex;
+                      const intensity = (value / maxMatrixValue) * 0.45 + 0.08;
+                      const cellStyle = isDiagonal
+                        ? {
+                            backgroundColor: `rgba(21, 151, 110, ${intensity.toFixed(2)})`,
+                            fontWeight: 700,
+                          }
+                        : value > 0
+                        ? {
+                            backgroundColor: `rgba(217, 78, 78, ${(intensity * 0.7).toFixed(2)})`,
+                          }
+                        : {};
+
+                      return (
+                        <td
+                          key={columnIndex}
+                          className="matrix-cell"
+                          style={cellStyle}
+                        >
+                          {value}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

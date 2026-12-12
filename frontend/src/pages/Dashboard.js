@@ -3,12 +3,14 @@ import {
   TrendingUp,
   GraduationCap,
   Award,
+  ArrowRight,
 } from "lucide-react";
 
 import StatCard from "../components/StatCard";
 import { useStudents } from "../context/StudentContext";
+import { STUDY_TIME_SHORT } from "../data/mockData";
 
-function Dashboard() {
+function Dashboard({ onNavigate }) {
   const { students } = useStudents();
 
   const high = students.filter(
@@ -23,19 +25,25 @@ function Dashboard() {
     (student) => student.performance === "Low"
   ).length;
 
-  const predictedStudents = students.filter(
-    (student) =>
-      ["High", "Moderate", "Low"].includes(student.performance)
+  const predictedStudents = students.filter((student) =>
+    ["High", "Moderate", "Low"].includes(student.performance)
   );
 
   const averageGrade = students.length
     ? (
         students.reduce(
-          (total, student) => total + student.previousGrade,
+          (total, student) => total + (student.G1 + student.G2) / 2,
           0
         ) / students.length
       ).toFixed(1)
-    : 0;
+    : "0.0";
+
+  const averageAbsences = students.length
+    ? (
+        students.reduce((total, student) => total + student.absences, 0) /
+        students.length
+      ).toFixed(1)
+    : "0.0";
 
   const highPercentage = students.length
     ? (high / students.length) * 100
@@ -54,38 +62,38 @@ function Dashboard() {
       <div className="welcome-section">
         <div>
           <h1>Academic Dashboard</h1>
-          <p>Monitor student performance and academic progress.</p>
+          <p>Monitor student performance, grades, and ML prediction coverage.</p>
         </div>
 
-        <span className="date-label">Academic Overview</span>
+        <span className="date-label">Random Forest Overview</span>
       </div>
 
       <div className="stats-grid">
         <StatCard
           title="Total Students"
           value={students.length}
-          description="Registered students"
+          description="Registered in session"
           icon={Users}
         />
 
         <StatCard
           title="High Performance"
           value={high}
-          description="Students performing well"
+          description="Top-tier predicted students"
           icon={Award}
         />
 
         <StatCard
-          title="Average Previous Grade"
-          value={`${averageGrade}%`}
-          description="Average of recorded grades"
+          title="Average Period Grade"
+          value={`${averageGrade}/20`}
+          description="Mean of G1 & G2 scores"
           icon={TrendingUp}
         />
 
         <StatCard
           title="Predicted Students"
           value={predictedStudents.length}
-          description="Students with AI predictions"
+          description="Evaluated by AI model"
           icon={GraduationCap}
         />
       </div>
@@ -95,7 +103,7 @@ function Dashboard() {
           <div className="panel-heading">
             <div>
               <h3>Performance Distribution</h3>
-              <p>Based on available predictions</p>
+              <p>Breakdown by predicted performance tier</p>
             </div>
           </div>
 
@@ -103,7 +111,9 @@ function Dashboard() {
             <div className="performance-item">
               <div className="performance-info">
                 <span>High Performance</span>
-                <strong>{high}</strong>
+                <strong>
+                  {high} ({highPercentage.toFixed(0)}%)
+                </strong>
               </div>
 
               <div className="progress-bar">
@@ -117,7 +127,9 @@ function Dashboard() {
             <div className="performance-item">
               <div className="performance-info">
                 <span>Moderate Performance</span>
-                <strong>{moderate}</strong>
+                <strong>
+                  {moderate} ({moderatePercentage.toFixed(0)}%)
+                </strong>
               </div>
 
               <div className="progress-bar">
@@ -131,7 +143,9 @@ function Dashboard() {
             <div className="performance-item">
               <div className="performance-info">
                 <span>Low Performance</span>
-                <strong>{low}</strong>
+                <strong>
+                  {low} ({lowPercentage.toFixed(0)}%)
+                </strong>
               </div>
 
               <div className="progress-bar">
@@ -148,28 +162,40 @@ function Dashboard() {
           <h3>Quick Overview</h3>
 
           <p className="panel-description">
-            Current student performance summary.
+            Current cohort indicators and quick actions.
           </p>
 
-          <div className="overview-number">
-            {students.length}
-          </div>
+          <div className="overview-number">{students.length}</div>
 
           <p className="overview-text">
-            Students currently registered in this session.
+            Students tracked with G1/G2 grades and study habits.
           </p>
 
           <div className="overview-divider" />
 
           <div className="overview-row">
-            <span>High performance</span>
-            <strong>{high}</strong>
+            <span>Average absences</span>
+            <strong>{averageAbsences} days</strong>
           </div>
 
           <div className="overview-row">
-            <span>Low performance</span>
-            <strong>{low}</strong>
+            <span>High / Low split</span>
+            <strong>
+              {high} / {low}
+            </strong>
           </div>
+
+          {onNavigate && (
+            <button
+              type="button"
+              className="primary-button"
+              style={{ marginTop: "18px", width: "100%", justifyContent: "center" }}
+              onClick={() => onNavigate("Prediction")}
+            >
+              Run New Prediction
+              <ArrowRight size={15} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -177,7 +203,7 @@ function Dashboard() {
         <div className="panel-heading">
           <div>
             <h3>Student Records</h3>
-            <p>Overview of student academic records</p>
+            <p>Overview of academic metrics sent to the ML model</p>
           </div>
         </div>
 
@@ -186,9 +212,10 @@ function Dashboard() {
             <thead>
               <tr>
                 <th>Student</th>
-                <th>Study Hours</th>
-                <th>Attendance</th>
-                <th>Previous Grade</th>
+                <th>Study Time</th>
+                <th>G1 / G2</th>
+                <th>Failures</th>
+                <th>Absences</th>
                 <th>Performance</th>
               </tr>
             </thead>
@@ -197,16 +224,31 @@ function Dashboard() {
               {students.map((student) => (
                 <tr key={student.id}>
                   <td>{student.name}</td>
-                  <td>{student.studyHours} hrs</td>
-                  <td>{student.attendance}%</td>
-                  <td>{student.previousGrade}%</td>
-                  <td>{student.performance}</td>
+                  <td>
+                    Level {student.studytime} ({STUDY_TIME_SHORT[student.studytime] || "-"})
+                  </td>
+                  <td>
+                    {student.G1}/20 - {student.G2}/20
+                  </td>
+                  <td>{student.failures}</td>
+                  <td>{student.absences}</td>
+                  <td>
+                    <span
+                      className={`status ${
+                        ["High", "Moderate", "Low"].includes(student.performance)
+                          ? student.performance.toLowerCase()
+                          : ""
+                      }`}
+                    >
+                      {student.performance}
+                    </span>
+                  </td>
                 </tr>
               ))}
 
               {students.length === 0 && (
                 <tr>
-                  <td colSpan="5">No students registered yet.</td>
+                  <td colSpan="6">No students registered yet.</td>
                 </tr>
               )}
             </tbody>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import Sidebar from './components/Sidebar';
+import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 
 import Dashboard from "./pages/Dashboard";
@@ -17,31 +17,28 @@ function App() {
   function renderPage() {
     switch (activePage) {
       case "Dashboard":
-        return <Dashboard />;
+        return <Dashboard onNavigate={setActivePage} />;
 
       case "Students":
-        return <Students />;
+        return <Students onNavigate={setActivePage} />;
 
       case "Prediction":
-        return <Prediction />;
+        return <Prediction onNavigate={setActivePage} />;
 
       case "Recommendations":
-        return <Recommendations />;
+        return <Recommendations onNavigate={setActivePage} />;
 
       case "Evaluation":
         return <Evaluation />;
 
       default:
-        return <Dashboard />;
+        return <Dashboard onNavigate={setActivePage} />;
     }
   }
 
   return (
     <div className="app">
-      <Sidebar
-        activePage={activePage}
-        setActivePage={setActivePage}
-      />
+      <Sidebar activePage={activePage} setActivePage={setActivePage} />
 
       <main className="main-content">
         <Header activePage={activePage} />

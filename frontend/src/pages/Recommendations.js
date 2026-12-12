@@ -4,12 +4,14 @@ import {
   Lightbulb,
   BrainCircuit,
   Sparkles,
+  ArrowRight,
 } from "lucide-react";
 
 import { getRecommendations } from "../services/api";
 import { useStudents } from "../context/StudentContext";
+import { STUDY_TIME_SHORT } from "../data/mockData";
 
-function Recommendations() {
+function Recommendations({ onNavigate }) {
   const {
     lastPrediction,
     recommendations,
@@ -48,7 +50,7 @@ function Recommendations() {
       <div className="welcome-section">
         <div>
           <h1>Recommendations</h1>
-          <p>Personalized academic improvement suggestions.</p>
+          <p>Personalized academic improvement suggestions based on ML predictions.</p>
         </div>
       </div>
 
@@ -56,11 +58,11 @@ function Recommendations() {
         <Lightbulb size={25} />
 
         <div>
-          <h3>Improve Your Academic Performance</h3>
+          <h3>Improve Academic Performance</h3>
 
           <p>
-            Generate recommendations based on the student's
-            academic information and AI prediction.
+            Generate tailored guidance from the student's study time, absences,
+            failures, G1/G2 grades, and AI prediction.
           </p>
         </div>
       </div>
@@ -72,17 +74,34 @@ function Recommendations() {
           <h3>No prediction available</h3>
 
           <p>
-            Go to AI Prediction and generate a student performance
-            prediction first.
+            Go to AI Prediction and generate a student performance prediction first.
           </p>
+
+          {onNavigate && (
+            <button
+              type="button"
+              className="primary-button"
+              style={{ marginTop: "18px" }}
+              onClick={() => onNavigate("Prediction")}
+            >
+              Go to AI Prediction
+              <ArrowRight size={15} />
+            </button>
+          )}
         </div>
       ) : (
         <>
           <div className="panel">
-            <h3>Latest Student Prediction</h3>
+            <h3>
+              Latest Prediction - {lastPrediction.studentName || "Student"}
+            </h3>
 
             <p className="panel-description">
-              Performance category returned by the AI model.
+              Input profile: Study Level {lastPrediction.student.studytime} (
+              {STUDY_TIME_SHORT[lastPrediction.student.studytime] || "-"}), G1:{" "}
+              {lastPrediction.student.G1}/20, G2: {lastPrediction.student.G2}/20,
+              Failures: {lastPrediction.student.failures}, Absences:{" "}
+              {lastPrediction.student.absences}
             </p>
 
             <h2
@@ -98,9 +117,7 @@ function Recommendations() {
             >
               <Sparkles size={17} />
 
-              {loading
-                ? "Generating..."
-                : "Generate Recommendations"}
+              {loading ? "Generating..." : "Generate Recommendations"}
             </button>
           </div>
 
@@ -114,10 +131,7 @@ function Recommendations() {
           {recommendations.length > 0 && (
             <div className="recommendation-grid">
               {recommendations.map((item, index) => (
-                <div
-                  className="panel recommendation-card"
-                  key={index}
-                >
+                <div className="panel recommendation-card" key={index}>
                   <div className="recommendation-icon">
                     <Lightbulb size={23} />
                   </div>

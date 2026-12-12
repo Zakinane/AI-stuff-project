@@ -1,46 +1,46 @@
-### Team A – AI & Data
+# Student Success AI
 
-**Member 1 – Dataset & Data Processing**
+Academic performance prediction and recommendation platform built with **React**, **Flask**, and a trained **Random Forest** classifier.
 
-- Find and download the dataset.
-- Clean and preprocess the data.
-- Prepare training and testing data.
+## Architecture
 
-**Member 2 – AI Developer**
+- **`frontend/`**: Create React App dashboard (`Dashboard`, `Students`, `Prediction`, `Recommendations`, `Evaluation`) with persistent local student state.
+- **`backend/`**: Flask REST API (`app.py`) serving the pre-trained `model_full.joblib` model and evaluating metrics against `test.csv`.
 
-- Learn and implement Decision Tree.
-- Train the AI model.
-- Implement the prediction function.
+## API Endpoints
 
-**Member 3 – AI Testing**
+- `GET /api/health` - Server and model health check.
+- `POST /api/predict` - Predicts `High`, `Moderate`, or `Low` performance from `{ studytime, absences, failures, G1, G2 }`.
+- `POST /api/recommendations` - Generates personalized academic improvement suggestions.
+- `GET /api/evaluation` - Returns accuracy, precision, recall, F1-score, and confusion matrix on `test.csv`.
 
-- Implement kNN if possible.
-- Test the AI models.
-- Calculate accuracy, precision, recall and F1-score.
-- Generate confusion matrices.
-- Compare algorithm results.
+## Local Setup
 
-### Team B – Frontend
+### 1. Backend (Flask)
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
 
-**Member 4 – Frontend Lead**
+### 2. Frontend (React)
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm start
+```
 
-- Design the application.
-- Develop the dashboard.
-- Create navigation and charts.
+### 3. Backend Smoke Tests
+```bash
+cd backend
+python -m unittest test_api.py
+```
 
-**Member 5 – Frontend Developer**
+## Team Responsibilities
 
-- Develop student input forms.
-- Create prediction result pages.
-- Display recommendations.
-- Connect the frontend to the AI backend.
-
-# Application Features
-
-We plan to develop 5 main subsystems:
-
-1. **Dashboard:** Display student statistics and performance charts.
-2. **Student Information:** Allow users to enter student information.
-3. **AI Prediction:** Predict student academic performance using machine learning.
-4. **Recommendation System:** Provide suggestions based on prediction results.
-5. **Model Evaluation:** Display and compare AI algorithm performance.
+- **AI & Data**: Dataset preprocessing, Random Forest training (`model_full.joblib`), and evaluation on held-out `test.csv`.
+- **Backend**: Flask REST API (`app.py`) and validation/recommendation rules.
+- **Frontend & Integration**: UI/UX design, interactive student management, API integration, and evaluation visualization.

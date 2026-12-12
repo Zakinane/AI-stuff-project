@@ -1,20 +1,33 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Wifi,
   WifiOff,
+  RefreshCw,
 } from "lucide-react";
 
 import { checkBackendHealth } from "../services/api";
 
 function Header({ activePage }) {
   const [backendStatus, setBackendStatus] = useState("checking");
+  const [backendModel, setBackendModel] = useState("");
+
+  const verifyBackend = useCallback(() => {
+    setBackendStatus("checking");
+    checkBackendHealth()
+      .then((res) => {
+        setBackendStatus("connected");
+        setBackendModel(res?.model || "");
+      })
+      .catch(() => {
+        setBackendStatus("disconnected");
+        setBackendModel("");
+      });
+  }, []);
 
   useEffect(() => {
-    checkBackendHealth()
-      .then(() => setBackendStatus("connected"))
-      .catch(() => setBackendStatus("disconnected"));
-  }, []);
+    verifyBackend();
+  }, [verifyBackend]);
 
   return (
     <header className="header">
@@ -24,12 +37,16 @@ function Header({ activePage }) {
       </div>
 
       <div className="header-right">
-        <div
+        <button
+          type="button"
           className={`connection-status ${backendStatus}`}
-          title="Flask backend connection"
+          onClick={verifyBackend}
+          title="Click to re-check Flask backend connection"
         >
           {backendStatus === "connected" ? (
             <Wifi size={15} />
+          ) : backendStatus === "checking" ? (
+            <RefreshCw size={15} className="spin" />
           ) : (
             <WifiOff size={15} />
           )}
@@ -38,11 +55,10 @@ function Header({ activePage }) {
             {backendStatus === "checking"
               ? "Checking..."
               : backendStatus === "connected"
-              ? "Backend Connected"
+              ? `Connected${backendModel ? ` (${backendModel})` : ""}`
               : "Backend Offline"}
           </span>
-        </div>
-
+        </button>
 
         <div className="profile">
           <div className="avatar">A</div>
