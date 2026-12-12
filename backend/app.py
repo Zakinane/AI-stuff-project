@@ -1,4 +1,5 @@
 
+import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pathlib import Path
@@ -15,10 +16,18 @@ from sklearn.metrics import (
 
 app = Flask(__name__)
 
-CORS(app, origins=[
+default_origins = [
     "http://localhost:3000",
-    "http://127.0.0.1:3000"
-])
+    "http://127.0.0.1:3000",
+    "https://ai-stuff-project.vercel.app",
+]
+extra_origins = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+CORS(app, origins=default_origins + extra_origins)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -301,6 +310,6 @@ def evaluation():
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5000
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
     )
